@@ -194,7 +194,7 @@ void BSTree::reverseout (Node* node) {
     cout << node->data<<endl;
 }
 
-// Дописываем пробелы до нужного столбца, затем само число или ветку.
+// Дописываем пробелы до нужного столбца, затем само число или ветку
 void BSTree::put(vector<string>& sheet, int row, int col, const string& text) {
     while (sheet.size() <= row) {
         sheet.push_back("");
