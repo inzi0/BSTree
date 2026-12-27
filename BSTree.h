@@ -29,18 +29,18 @@ namespace mine {
         static void outsave(Node* node, std::ofstream& file);
         static Node* insave(std::ifstream& file);
 
-        // Обходы и вывод
+        // Обходы
         static void symmout(Node* node, std::ostream& out);
-        static void straightout(Node* node);
+        static void straightout(Node* node, std::ostream& out);
         static void reverseout(Node* node);
-        static void put(std::vector<std::string>& sheet, int row, int col, const std::string& text);
-        static void fill(Node* node, std::vector<std::string>& sheet, int row, int& col);
+        static void vivod(Node* node, int row, std::ostream& out);
+        static int glubina(Node* node);
 
     public:
         BSTree();
         ~BSTree();
         BSTree(const BSTree& other);
-        BSTree(BSTree&& other) noexcept;
+        BSTree(BSTree&& other);
         BSTree& operator=(const BSTree& other);
 
         void insert(int value);
@@ -53,9 +53,9 @@ namespace mine {
         void symm();
         void straight();
         void reverse();
-
         bool save(const std::string& filename);
         bool load(const std::string& filename);
+        void print();
 
         friend std::ostream& operator<<(std::ostream& out, const BSTree& tree);
     };
