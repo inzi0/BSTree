@@ -162,67 +162,31 @@ void BSTree::symmout (Node* node, ostream& out) {
     if (node -> left != nullptr) {
         symmout(node -> left, out);
     }
-    out << node->data<<endl;
+    out << node -> data << " ";
     if (node -> right != nullptr) {
         symmout(node -> right, out);
     }
 }
 
-void BSTree::straightout (Node* node) {
+void BSTree::straightout (Node* node, ostream& out) {
     if (node == nullptr) {
         return;
     }
-    cout<< node->data<<endl;
-    if (node -> left != nullptr) {
-        straightout(node -> left);
-    }
-    if (node -> right != nullptr) {
-        straightout(node -> right);
-    }
+    out << node -> data << " ";
+    straightout(node -> left, out);
+    straightout(node -> right, out);
 }
 
 void BSTree::reverseout (Node* node) {
-    if (node == nullptr) {
-        return;
+    if (node != nullptr) {
+        if (node -> left != nullptr) {
+            reverseout(node -> left);
+        }
+        if (node -> right != nullptr) {
+            reverseout(node -> right);
+        }
+        cout << node -> data << " ";
     }
-    if (node -> left != nullptr) {
-        reverseout(node -> left);
-    }
-    if (node -> right != nullptr) {
-        reverseout(node -> right);
-    }
-    cout << node->data<<endl;
-}
-
-// Дописываем пробелы до нужного столбца, затем само число или ветку
-void BSTree::put(vector<string>& sheet, int row, int col, const string& text) {
-    while (sheet.size() <= row) {
-        sheet.push_back("");
-    }
-    while (sheet[row].size() < col) {
-        sheet[row] += ' ';
-    }
-    sheet[row] += text;
-}
-
-void BSTree::fill(Node* node, vector<string>& sheet, int row, int& col) {
-    if (node == nullptr) {
-        return;
-    }
-    fill(node -> left, sheet, row + 2, col);
-
-    string s = to_string(node -> data);
-    put(sheet, row, col, s);
-    int center = col + s.size() / 2;
-    if (node -> left != nullptr) {
-        put(sheet, row + 1, center - 1, "/");
-    }
-    if (node -> right != nullptr) {
-        put(sheet, row + 1, center + 1, "\\");
-    }
-    col += s.size() + 2;
-
-    fill(node -> right, sheet, row + 2, col);
 }
 
 // Методы класса
@@ -236,7 +200,7 @@ BSTree::~BSTree() {
 BSTree::BSTree(const BSTree& other) {
     root = kopiya(other.root);
 }
-BSTree::BSTree(BSTree&& other) noexcept {
+BSTree::BSTree(BSTree&& other) {
     root = other.root;
     other.root = nullptr;
 }
@@ -263,13 +227,31 @@ void BSTree::mergeN(const vector <BSTree*>& others) {
     }
 }
 void BSTree::symm () {
+    print();
+    if (root == nullptr) {
+        return;
+    }
+    cout << "Симметричный обход - ";
     symmout(root, cout);
+    cout << endl;
 }
 void BSTree::straight() {
-    straightout(root);
+    print();
+    if (root == nullptr) {
+        return;
+    }
+    cout << "Прямой обход - ";
+    straightout(root, cout);
+    cout << endl;
 }
 void BSTree::reverse () {
+    print();
+    if (root == nullptr) {
+        return;
+    }
+    cout << "Обратный обход - ";
     reverseout(root);
+    cout << endl;
 }
 bool BSTree::save(const string& filename) {
     ofstream out (filename);
@@ -300,15 +282,59 @@ BSTree& BSTree::operator= (const BSTree& other) {
     return *this;
 }
 
+int BSTree::glubina(Node* node) {
+    if (node == nullptr) {
+        return 0;
+    }
+
+    int k1 = glubina(node -> left);
+    int k2 = glubina(node -> right);
+
+    if (k1 > k2) return k1 + 1;
+    else return k2 + 1;
+}
+
+void BSTree::vivod(Node* node, int row, ostream& out) {
+    if (node == nullptr) {
+        return;
+    }
+    vivod(node -> left, row - 2, out);
+
+    if (row == 1 && node -> left != nullptr) out << "/";
+    else out << " ";
+
+    if (row == 0) {
+        out << node -> data;
+    } else {
+        int x = node -> data;
+        if (x < 0) out << " ";
+        out << " ";
+        while (x / 10 != 0) {
+            out << " ";
+            x = x / 10;
+        }
+    }
+
+    if (row == 1 && node -> right != nullptr) out << "\\";
+    else out << " ";
+
+    vivod(node -> right, row - 2, out);
+}
+
 ostream& operator<< (ostream& out, const BSTree& tree) {
-    vector<string> sheet;
-    int col = 1;
-    BSTree::fill(tree.root, sheet, 0, col);
-    for (int i = 0; i < sheet.size(); i++) {
-        if (i > 0) out << '\n';
-        out << sheet[i];
+    if (tree.root == nullptr) {
+        out << "Дерево пусто" << endl;
+        return out;
+    }
+    int k = BSTree::glubina(tree.root);
+    for (int i = 0; i < 2 * k - 1; i++) {
+        BSTree::vivod(tree.root, i, out);
+        out << endl;
     }
     return out;
 }
 
+void BSTree::print() {
+    cout << *this;
+}
 }
