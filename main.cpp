@@ -26,7 +26,7 @@ int main() {
         if (!(cin >> choice)) {
             if (cin.eof()) break;
             cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cin.ignore(10000, '\n');
             cout << "Введите номер от 0 до 11: " << endl ;
             continue;
         }
@@ -49,7 +49,7 @@ int main() {
                 break;
             }
             case 3:
-                cout << a << endl;
+                a.print ();
                 break;
             case 4: {
                 int x;
